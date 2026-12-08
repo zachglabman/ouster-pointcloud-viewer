@@ -213,6 +213,12 @@ Set `VITE_GA4_ID` (and/or `VITE_GTM_ID`) in `viewer/.env` and redeploy. Every ev
 `clean`, `advanced_open`, `viewpoint`, `tour_start`, `tour_stop_reached`, `tour_stop_loaded` (with
 `seconds` waited), `tour_stop`, `tour_complete`.
 
+For tagged Marketo and Customer.io email traffic, the Studio CTA carries the email source,
+medium, and campaign into Studio with `utm_content=viewer_cta`. Tag direct email-to-Studio
+links separately, for example with `utm_content=dataset_link`, to compare the two paths.
+Use the existing viewer `cta_click` event to count clicks out of the viewer. Shared view links
+omit campaign tags so a forwarded view does not inherit the original email attribution.
+
 ## Performance notes
 
 - Loading is bandwidth-bound: a sharp 16 M-point view is about 50 MB. The point budget is the main dial.

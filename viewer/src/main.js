@@ -15,10 +15,12 @@
 
 import { createTools, createGizmo, screenshot, KINDS } from './tools.js';
 import { track } from './analytics.js';
+import { emailAttribution, removeAttributionFromShare, studioCtaUrl } from './attribution.js';
 import { createTour } from './tour.js';
 
 const T0 = performance.now();
 const params = new URLSearchParams(location.search);
+const entryEmail = emailAttribution(params);
 const $ = (s) => document.querySelector(s);
 const isTouch = matchMedia('(pointer: coarse)').matches;
 
@@ -466,6 +468,7 @@ function shareUrl() {
   const cam = [...r(v.position.toArray()), ...r(v.getPivot().toArray())].join(',');
   const u = new URL(location.href);
   for (const k of ['stats', 'dev', 'advanced']) u.searchParams.delete(k);
+  removeAttributionFromShare(u);
   const m = tools.encode(state.activeId);
   const s = encodeSettings();
   u.hash = `d=${state.activeId}&c=${S.colorKey}&cam=${cam}` + (s ? `&s=${s}` : '') + (m ? `&m=${m}` : '');
@@ -543,7 +546,7 @@ function renderInfo() {
   const card = $('#info');
   if (!ds) return card.replaceChildren();
   const collapsed = store.get('infoCollapsed', isTouch);
-  const ctaUrl = ds.cta?.url || ds.studioUrl;
+  const ctaUrl = studioCtaUrl(ds.cta?.url || ds.studioUrl, entryEmail);
   const cta = UI.cta && ctaUrl ? el('a', { className: 'cta', href: ctaUrl, target: '_blank', rel: 'noopener', textContent: (ds.cta?.label || 'See Full Dataset') + ' →',
     onclick: () => track('cta_click', { dataset: ds.id, url: ctaUrl }) }) : null;
   const tourBtn = UI.tour && ds.tour?.length ? el('button', { className: 'tour-btn', textContent: tour.active ? '■ End tour' : '▶ Take the tour',
